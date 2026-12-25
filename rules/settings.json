@@ -1,0 +1,29 @@
+{
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "voice_lufs": -14,
+  "cut": {
+    "threshold_db": null,
+    "longest_pause": 0.45,
+    "air_before": 0.1,
+    "air_after": 0.15,
+    "shortest_keep": 0.25,
+    "drop_sound_without_words": true,
+    "filler_words": ["uh", "uhh", "um", "umm", "hmm", "mm", "mhm", "erm"]
+  },
+  "default_layout": "corner",
+  "layouts": {
+    "corner": { "zoom": 0.3, "pan": 760, "tilt": -340, "square": true },
+    "camera": { "zoom": 1.0, "pan": 0, "tilt": 0, "square": false },
+    "screen": { "hidden": true }
+  },
+  "graphics": {
+    "font": "/System/Library/Fonts/Helvetica.ttc",
+    "background": "#17181b",
+    "box": "#26272d",
+    "line": "#4b4d57",
+    "text": "#ececf0",
+    "accent": "#b7a4f5"
+  }
+}

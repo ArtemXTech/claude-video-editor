@@ -1,0 +1,10 @@
+#!/bin/sh
+# Entry point. uv installs the Python packages on the first call.
+# Homebrew may be newer than the shell that runs this.
+PATH="$PATH:/opt/homebrew/bin"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+if ! command -v uv >/dev/null 2>&1; then
+  echo "uv is missing. Install it with: brew install uv" >&2
+  exit 1
+fi
+PYTHONPATH="$ROOT" exec uv run --quiet --project "$ROOT" python -m editor "$@"
