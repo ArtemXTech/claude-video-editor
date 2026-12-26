@@ -1,7 +1,7 @@
 [project]
 name = "claude-video-editor"
-version = "0.1.0"
-description = "Camera and screen recording in, an editable DaVinci Resolve timeline out. Run by Claude Code."
+version = "1.0.0"
+description = "One instruction: recordings in, an edited video and an editable DaVinci Resolve timeline out. Run by Claude Code."
 requires-python = ">=3.12"
 license = "MIT"
 dependencies = ["numpy>=2.0", "pillow>=12.0"]

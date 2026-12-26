@@ -1,10 +1,15 @@
-"""Open the timeline in Resolve, set the camera layouts, and read everything back."""
+"""Open the timeline in Resolve, put every picture into its place, and read everything back.
+
+The timeline file brings the clips and their times. It does not carry sizes, so those are set here, with the
+same numbers as in the preview (frame.py).
+"""
 from __future__ import annotations
 
-from pathlib import Path
 
+from .. import frame
+from ..check import order
 from ..project import EditError, load, read_json, settings
-from ..timeline import camera_clips
+from ..timeline import tracks
 
 
 def timeline_names(project) -> set[str]:
@@ -40,31 +45,50 @@ def layout_values(layout: dict, width: int, height: int) -> dict:
             "CropLeft": side, "CropRight": side}
 
 
+def used_tracks(plan: dict, layouts: dict) -> list[tuple[str, int, str, list[dict]]]:
+    """(video or audio, place, track, clips). An empty track is not there, so nothing counts on a fixed number."""
+    count, out = {"video": 0, "audio": 0}, []
+    for track, kind, clips in tracks(plan, layouts):
+        count[kind] += 1
+        out.append((kind, count[kind], track, clips))
+    return out
+
+
+def place(name: str, clip: dict, plan: dict, layouts: dict, center: float) -> dict | None:
+    """Where a clip sits in the picture. None: it is a full picture already."""
+    width, height = plan["width"], plan["height"]
+    whole = [0, 0, width, height]
+    active = (plan.get("takes") or [{"active": whole}])[clip.get("take", 0)]["active"]
+    if name == "camera":
+        return frame.resolve_values(frame.boxes(layouts[clip["layout"]], active, width, height)["camera"], whole, width, height, center)
+    if name == "screen" or clip.get("space") == "screen":
+        return frame.resolve_values(frame.boxes(layouts[clip["layout"]], active, width, height)["screen"], active, width, height)
+    return None
+
+
 def apply_layouts(timeline, plan: dict, layouts: dict) -> list[str]:
-    problems = []   # with no camera clips there is nothing to loop over, whatever lies on track 2
-    for item, clip in zip(timeline.GetItemListInTrack("video", 2) or [], camera_clips(plan, layouts)):
-        for key, value in layout_values(layouts[clip["layout"]], plan["width"], plan["height"]).items():
-            item.SetProperty(key, value)
-            got = item.GetProperty(key)
-            if got is None or abs(float(got) - value) > 0.51:
-                problems.append(f"camera clip at frame {clip['record']}: {key} is {got}, wanted {value}")
+    """Set the size, the place and the crop of every clip, then ask Resolve what it holds."""
+    problems, center = [], settings()["motion"]["camera_center"]
+    for kind, index, name, clips in used_tracks(plan, layouts):
+        if kind == "audio":
+            continue
+        for item, clip in zip(timeline.GetItemListInTrack(kind, index) or [], clips):
+            for key, value in (place(name, clip, plan, layouts, center) or {}).items():
+                item.SetProperty(key, value)
+                got = item.GetProperty(key)
+                if got is None or abs(float(got) - value) > (0.01 if key.startswith("Zoom") else 0.51):
+                    problems.append(f"{name} clip at frame {clip['record']}: {key} is {got}, wanted {value}")
     return problems
 
 
 def check(timeline, plan: dict, layouts: dict) -> list[str]:
     """Compare what Resolve holds with what was planned, clip by clip."""
     origin, problems = timeline.GetStartFrame(), []
-    body = [(c["record"], c["frames"]) for c in plan["clips"]]
-    wanted = {("video", 1): body, ("audio", 1): body}
-    camera = [(c["record"], c["frames"]) for c in camera_clips(plan, layouts)]
-    if camera:
-        wanted[("video", 2)] = camera
-    if plan["graphics"]:
-        wanted[("video", 3 if camera else 2)] = [(g["record"], g["frames"]) for g in plan["graphics"]]
-    for (kind, index), expected in wanted.items():
+    for kind, index, name, clips in used_tracks(plan, layouts):
+        expected = [(c["record"], c["frames"]) for c in clips]
         items = timeline.GetItemListInTrack(kind, index) or []
         got = [(i.GetStart() - origin, i.GetEnd() - i.GetStart()) for i in items]
-        track = f"{kind[0].upper()}{index}"
+        track = f"{kind[0].upper()}{index} {name}"
         if len(got) != len(expected):
             problems.append(f"{track} has {len(got)} clips, expected {len(expected)}")
             continue
@@ -79,7 +103,9 @@ def check(timeline, plan: dict, layouts: dict) -> list[str]:
 
 def run(name: str, resolve=None) -> int:
     folder, _ = load(name)
-    plan = read_json(folder / "timeline.json")
+    plan, old = read_json(folder / "timeline.json"), order(folder, name)
+    if old:
+        raise EditError(old[0])
     if resolve is None:
         from .connect import get_resolve
         resolve = get_resolve()

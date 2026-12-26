@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(bin/vae *)",
+      "Edit(edits/**)",
+      "Edit(library/**)",
+      "Skill(edit-video)",
+      "Skill(learn-from-edit)"
+    ],
+    "ask": [
+      "Bash(bin/vae transcribe-setup *)",
+      "Bash(bin/vae *auphonic*)"
+    ]
+  }
+}

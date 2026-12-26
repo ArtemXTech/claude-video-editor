@@ -3,11 +3,12 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
 from editor import cut, graphics, preview, timeline, transcribe
-from editor.project import EditError, settings
+from editor.project import EditError, settings, words_of
 from editor.resolve import build, markers
 
 CONF = settings()
@@ -27,7 +28,7 @@ def word(start, end, text):
 
 
 def plan(db, words=(), cuts=(), **changes):
-    return cut.plan(db, list(words), list(cuts), {**CONF["cut"], **changes}, frames=len(db) * FPS // 100, fps=FPS)
+    return cut.plan(db, list(words), list(cuts), {**CONF["cut"], **changes}, frames=len(db) * FPS // 100, fps=FPS, fillers=CONF["cut"]["filler_words"]["en"])
 
 
 class Cut(unittest.TestCase):
@@ -65,6 +66,24 @@ class Cut(unittest.TestCase):
         got = plan(voice((1, 3.1), (6, 8)), [word(1, 2, "test"), word(2.1, 6.05, "recording."), word(6, 8, "The")])
         self.assertEqual((got["words_lost"], got["warnings"]), ([], []))
         self.assertFalse(any(a / FPS < 5 < b / FPS for a, b in got["keeps"]))
+
+    def test_a_word_that_starts_in_the_pause_keeps_no_silence(self):
+        got = plan(voice((1, 3), (6, 8)), [word(1, 3, "recording."), word(3.8, 6.04, "The"), word(6.04, 8, "silence")])
+        self.assertEqual(got["words_lost"], [])
+        self.assertFalse(any(a / FPS < 5 < b / FPS for a, b in got["keeps"]))
+
+    def test_a_word_stamped_too_short_is_not_clipped_by_the_filler_after_it(self):
+        words = [word(1, 1.2, "Hello,"), word(1.75, 2.1, "um,"), word(2.4, 3, "this")]
+        got = plan(voice((1, 1.43), (1.75, 2.08), (2.4, 3)), words)
+        self.assertGreaterEqual(got["keeps"][0][1] / FPS, 1.43)
+        self.assertEqual(len(got["keeps"]), 2)
+
+    def test_the_noise_of_a_phone_is_not_speech(self):
+        takes = [{"start": 0, "frames": 300}, {"start": 300, "frames": 150}]
+        db = np.concatenate([voice((1, 3)), np.full(500, -42.0)])
+        db[1050:1300] = -20.0
+        got = plan(cut.even(db, takes, FPS), [word(1, 3, "a"), word(10.5, 13, "b")], threshold_db=cut.threshold(db[:1000]))
+        self.assertLess(got["keeps"][-1][1] / FPS, 13.3)
 
     def test_an_impossible_word_is_reported_and_keeps_no_silence(self):
         got = plan(voice((1, 5)), [word(1, 5, "now")])
@@ -166,6 +185,28 @@ class Pictures(unittest.TestCase):
         self.assertLess(most, 15)
 
 
+class Language(unittest.TestCase):
+    def test_um_is_a_word_in_german(self):
+        with tempfile.TemporaryDirectory() as work:
+            file = Path(work) / "words.json"
+            for language, goes, stays in (("en", "um", "äh"), ("de", "äh", "um")):
+                file.write_text(json.dumps({"language": language, "words": []}))
+                fillers = words_of(Path(work))[1]
+                self.assertIn(goes, fillers)
+                self.assertNotIn(stays, fillers)
+            file.write_text(json.dumps({"language": "pt", "words": []}))
+            self.assertEqual(words_of(Path(work))[1], [])
+
+    def test_whisper_is_told_the_language(self):
+        for language, prompt in (("de", False), ("en", True)):
+            with mock.patch("subprocess.run", return_value=mock.Mock(returncode=1, stderr="stop")) as run, mock.patch("shutil.which", return_value="/x"), \
+                    mock.patch.object(transcribe, "model_file", lambda _: Path(__file__)), mock.patch.object(transcribe, "ffmpeg"), self.assertRaises(EditError):
+                transcribe.whisper(Path("v.wav"), "small", language)
+            line = run.call_args.args[0]
+            self.assertEqual(line[line.index("-l") + 1], language)
+            self.assertEqual("--prompt" in line, prompt)
+
+
 class Words(unittest.TestCase):
     def test_whisper_pieces_become_words(self):
         def piece(text, exact):
@@ -173,6 +214,24 @@ class Words(unittest.TestCase):
         got = transcribe.whisper_words({"transcription": [{"tokens": [
             piece("[_BEG_]", -1), piece(" I", 50), piece("'m", 80), piece(",", 120), piece(" here", 160)]}]})
         self.assertEqual(got, [word(0.0, 0.8, "I'm,"), word(1.2, 1.6, "here")])
+
+    def test_a_letter_in_two_pieces_is_put_together(self):
+        a, b = (bytes([c]).decode("utf-8", "surrogateescape") for c in "ä".encode())
+        rows = [{"text": t, "t_dtw": i * 10 + 10, "offsets": {"from": 0, "to": 0}} for i, t in enumerate((" sp", a, b, "t"))]
+        self.assertEqual(transcribe.whisper_words({"transcription": [{"tokens": rows}]}), [word(0.0, 0.4, "spät")])
+
+    def test_each_language_gets_a_model_that_knows_it(self):
+        self.assertEqual([transcribe.right_model(None, c) for c in ("en", "de")], ["small.en", "small"])
+        self.assertEqual(transcribe.right_model("large-v3", "de"), "large-v3")
+        for model, language, says in (("base.en", "de", "knows only English.*use base"), (None, "German", "two letters"), (None, "ja", "do not work yet")):
+            with self.assertRaisesRegex(EditError, says):
+                transcribe.right_model(model, language)
+
+    def test_a_model_that_did_not_understand_is_noticed(self):
+        def said(text):
+            return [word(i, i + 1, t) for i, t in enumerate(text.split())]
+        self.assertEqual(transcribe.in_a_row(said("Hello, how are you? How are you? How are you? How are you? Bye.")), ("how are you", 4))
+        self.assertIsNone(transcribe.in_a_row(said("No, no, no, no. It cuts and it draws, and it cuts and it draws everything.")))
 
     def test_scribe_spaces_and_sounds_are_left_out(self):
         got = transcribe.scribe_words({"words": [{"type": "word", "text": "Hi", "start": 0.1, "end": 0.3},

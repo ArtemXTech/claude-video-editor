@@ -1,5 +1,6 @@
 # Your recordings and edits stay on your computer.
 edits/
+library/
 # Your transcript engine choice.
 config/
 .venv/

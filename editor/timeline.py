@@ -3,14 +3,17 @@
 Picture and voice are placed on one whole-frame grid. At 48000 Hz and 30 fps a frame is exactly 1600
 samples, so the two can never drift apart, however many clips there are.
 
-  V1 screen   V2 camera   V3 diagrams   A1 voice
+  Picture, bottom to top: Screen, Cursor, Zoom, B-roll, Camera, Frame, Diagrams, Chapters, Hook
+  Sound: Voice, System, Sounds, Music
+Every one is its own track, so all of it can be moved, changed or taken away. An empty track is left out.
 """
 from __future__ import annotations
 
 from pathlib import Path
 
+from . import layers
 from .media import duration
-from .project import SAMPLE_RATE, EditError, clock, load, load_edit, read_json, settings, write_json
+from .project import SAMPLE_RATE, EditError, clock, load, load_edit, settings, write_json
 
 
 def split_by_layout(keeps, layouts, default: str, known, fps: int) -> list[dict]:
@@ -36,12 +39,7 @@ def split_by_layout(keeps, layouts, default: str, known, fps: int) -> list[dict]
     return clips
 
 
-def to_record(clips, frame: int) -> int | None:
-    """Where a frame of the recording lands in the edit. A frame that was cut lands on the next kept one."""
-    for clip in clips:
-        if frame < clip["source"] + clip["frames"]:
-            return clip["record"] + max(0, frame - clip["source"])
-    return None
+to_record = layers.to_record
 
 
 def place_graphics(graphics, clips, media: Path, fps: int, total: int) -> list[dict]:
@@ -107,46 +105,86 @@ def camera_clips(plan: dict, layouts: dict) -> list[dict]:
     return [c for c in plan["clips"] if not layouts[c["layout"]].get("hidden")] if plan["camera"] else []
 
 
-def otio(name: str, plan: dict, media: Path, layouts: dict) -> dict:
-    fps, source = plan["fps"], plan["source_frames"]
-    per_frame = SAMPLE_RATE // fps
-    tracks = [_track("Screen", "Video", [_clip("screen", media / "screen.mp4", source, c["source"], c["frames"], fps)
-                                         for c in plan["clips"]])]
-    shown = camera_clips(plan, layouts)
-    if shown:
-        tracks.append(_track("Camera", "Video", [
-            _clip("camera", media / "camera.mp4", source, c["source"], c["frames"], fps) if c in shown else _gap(c["frames"], fps)
-            for c in plan["clips"]]))
-    if plan["graphics"]:
+def tracks(plan: dict, layouts: dict) -> list[tuple[str, str, list[dict]]]:
+    """Every track that is used, bottom to top: (track, video or audio, clips). A clip is {file, record, frames, start}.
+
+    The timeline file is written from this list, and Resolve is compared with it."""
+    def recorded(file: str, clips) -> list[dict]:
+        return [{**c, "file": file, "start": c["source"], "length": plan.get("source_frames", 0)} for c in clips]
+
+    items = [*({"track": "diagrams", **g} for g in plan["graphics"]), *plan.get("layers", [])]
+    rows = {track: [{**i, "start": i.get("offset", 0), "length": i.get("length", i.get("offset", 0) + i["frames"])}
+                    for i in sorted(items, key=lambda i: i["record"]) if i["track"] == track] for track in layers.VIDEO + layers.AUDIO}
+    rows["screen"] = recorded(plan.get("screen_file", "screen.mp4"), plan["clips"])
+    rows["camera"] = recorded("camera.mp4", camera_clips(plan, layouts))
+    rows["voice"] = recorded("voice.wav", plan["clips"])
+    return [(track, kind, rows[track]) for kind, names in (("video", layers.VIDEO), ("audio", layers.AUDIO)) for track in names if rows[track]]
+
+
+def otio(name: str, plan: dict, media: Path, layouts: dict, rows=None) -> dict:
+    fps, total, out = plan["fps"], sum(c["frames"] for c in plan["clips"]), []
+    for track, kind, items in rows or tracks(plan, layouts):
+        unit, rate = (1, fps) if kind == "video" else (SAMPLE_RATE // fps, SAMPLE_RATE)
         children, at = [], 0
-        for item in plan["graphics"]:
+        for item in items:
             if item["record"] > at:
-                children.append(_gap(item["record"] - at, fps))
-            children.append(_clip(Path(item["file"]).stem, media / item["file"], item["frames"], 0, item["frames"], fps))
+                children.append(_gap((item["record"] - at) * unit, rate))
+            children.append(_clip(Path(item["file"]).stem, media / item["file"], item["length"] * unit, item["start"] * unit,
+                                  item["frames"] * unit, rate))
             at = item["record"] + item["frames"]
-        tracks.append(_track("Diagrams", "Video", children))
-    tracks.append(_track("Voice", "Audio", [
-        _clip("voice", media / "voice.wav", source * per_frame, c["source"] * per_frame, c["frames"] * per_frame, SAMPLE_RATE)
-        for c in plan["clips"]]))
+        if track == "camera" and at < total:
+            children.append(_gap((total - at) * unit, rate))
+        out.append(_track({"broll": "B-roll"}.get(track, track.capitalize()), kind.capitalize(), children))
     return {"OTIO_SCHEMA": "Timeline.1", "metadata": {}, "name": name, "global_start_time": None,
             "tracks": {"OTIO_SCHEMA": "Stack.1", "metadata": {}, "name": "tracks", "source_range": None,
-                       "effects": [], "markers": [], "enabled": True, "children": tracks}}
+                       "effects": [], "markers": [], "enabled": True, "children": out}}
 
 
-def run(name: str) -> int:
+def measured(items: list[dict], media: Path, fps: int) -> list[dict]:
+    """The same items with the length of their file. A file that is too short would leave a hole in the picture."""
+    length = {file: round(duration(media / file) * fps) for file in {i["file"] for i in items}}
+    for item in items:
+        if item.get("offset", 0) + item["frames"] > length[item["file"]]:
+            raise EditError(f"{item['file']} is shorter than its place on the track {item['track']}. Run that step again.")
+    return [{**i, "length": length[i["file"]]} for i in items]
+
+
+# --- the free version of Resolve ---
+
+def free_tracks(plan: dict, layouts: dict) -> list[tuple[str, str, list[dict]]]:
+    """The timeline file cannot carry sizes, and in the free version no program can set them. So screen, mouse, zoom,
+    B-roll, camera and frame are put together in one film, media/picture.mp4. It is cut like the edit. The rest stays as it is."""
+    together = [{**c, "file": "picture.mp4", "start": c["record"], "length": plan["frames"]} for c in plan["clips"]]
+    return [("picture", "video", together), *(t for t in tracks(plan, layouts) if t[1] == "audio" or t[0] in ("diagrams", "chapters", "hook"))]
+
+
+def draw_picture(folder: Path, plan: dict, conf: dict) -> None:
+    from . import preview
+    under = {**plan, "graphics": [], "layers": [i for i in plan["layers"] if i["track"] in ("cursor", "zoom", "broll", "frame")]}
+    preview.pictures(folder, under, conf, (plan["width"], plan["height"]), folder / "media" / "picture.mp4",
+                     ["-crf", "17", "-preset", "veryfast", "-g", str(plan["fps"])])
+
+
+def run(name: str, free: bool = False) -> int:
     folder, project = load(name)
     media, fps, conf, edit = folder / "media", project["fps"], settings(), load_edit(folder)
-    clips = split_by_layout(read_json(folder / "cut.json")["keeps"], edit["layouts"], conf["default_layout"],
-                            conf["layouts"], fps)
+    clips, more = layers.clips(folder), layers.read(folder)
     total = sum(c["frames"] for c in clips)
     plan = {"fps": fps, "width": project["width"], "height": project["height"], "source_frames": project["frames"],
             "camera": project["camera"], "frames": total, "clips": clips,
             "graphics": place_graphics(edit["graphics"], clips, media, fps, total),
-            "chapters": chapter_list(edit["chapters"], clips, fps)}
+            "chapters": chapter_list(edit["chapters"], clips, fps),
+            "layers": measured(more["items"], media, fps), "screen_file": more["screen_file"], "takes": layers.takes(project)}
     write_json(folder / "timeline.json", plan)
     write_json(folder / "timeline.otio", otio(name, plan, media, conf["layouts"]))
     if plan["chapters"]:
         (folder / "chapters.txt").write_text("".join(f"{clock(c['record'] / fps)} {c['title']}\n" for c in plan["chapters"]))
     print(f"{len(clips)} clips, {len(plan['graphics'])} diagrams, {len(plan['chapters'])} chapters, {total / fps:.1f} s")
+    print("tracks: " + ", ".join(track for track, _, _ in tracks(plan, conf["layouts"])))
     print(f"wrote {folder / 'timeline.otio'}")
+    (folder / "timeline-free.otio").unlink(missing_ok=True)      # it would show an older edit
+    if free:
+        draw_picture(folder, plan, conf)
+        write_json(folder / "timeline-free.otio", otio(name, plan, media, conf["layouts"], free_tracks(plan, conf["layouts"])))
+        print(f"wrote {folder / 'timeline-free.otio'}: open it in the free version with File > Import > Timeline")
     return 0

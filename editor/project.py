@@ -2,11 +2,14 @@
 
 edits/<name>/
   project.json     what was recorded, on one frame clock
-  media/           screen.mp4, camera.mp4, voice.wav (used in the edit), voice-raw.wav (as recorded)
+  media/           screen.mp4, camera.mp4, voice.wav (used in the edit), voice-raw.wav (as recorded), and
+                   everything the steps draw
   words.json       every word with its start and end
-  edit.json        the decisions: cuts, layouts, diagrams, chapters
-  cut.json         the frames that stay
+  edit.json        the decisions: cuts, layouts, zooms, diagrams, chapters, hook, sounds and more
+  cut.json         the frames that stay. Everything after it is built on this cut
+  layers/          what each step puts on the timeline, one file per step
   timeline.otio    the timeline Resolve opens
+  times.json       how long each step took, one line per run
 """
 from __future__ import annotations
 
@@ -19,7 +22,8 @@ EDITS = ROOT / "edits"
 SETTINGS = ROOT / "rules" / "settings.json"
 SAMPLE_RATE = 48000
 
-EMPTY_EDIT = {"cuts": [], "layouts": [], "graphics": [], "chapters": []}
+EMPTY_EDIT = {"cuts": [], "inserts": [], "layouts": [], "covers": [], "zooms": [], "highlights": [], "broll": [],
+              "graphics": [], "chapters": [], "hook": {}, "sounds": [], "music": [], "system_sound": []}
 
 
 class EditError(RuntimeError):
@@ -44,6 +48,13 @@ def settings() -> dict:
     return read_json(SETTINGS)
 
 
+def words_of(folder: Path) -> tuple[list[dict], list[str]]:
+    """The words of an edit, and the filler words of the language they are in. German "um" is a word, so each language has its own list."""
+    file = folder / "words.json"
+    data = read_json(file) if file.is_file() else {"words": []}
+    return data["words"], settings()["cut"]["filler_words"].get(data.get("language", "en"), [])
+
+
 def edit_dir(name: str) -> Path:
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name):
         raise EditError("an edit name may hold letters, digits, dot, dash and underscore")
@@ -57,11 +68,27 @@ def load(name: str) -> tuple[Path, dict]:
     return folder, read_json(folder / "project.json")
 
 
+# The names the steps give to what they make in media/. They write over these, so nobody else may use them.
+OWN_NAMES = re.compile(r"(sound|music|system|zoom|change|broll|chapter|label|graphic)-\d+\.\w+|frame-.+\.(mov|png)|"
+                       r"(picture|hook|screen-covered)\.mp4|cursor\.mov", re.IGNORECASE)
+
+
+def check_names(data) -> None:
+    """A file the person brought must never have a name that a step writes over."""
+    for value in data.values() if isinstance(data, dict) else data if isinstance(data, list) else []:
+        check_names(value)
+    name = data.get("file") if isinstance(data, dict) else None
+    if isinstance(name, str) and OWN_NAMES.fullmatch(name):
+        raise EditError(f"your file {name} has a name this editor uses itself, and it would be overwritten. "
+                        "Give it another name, in media/ and in edit.json.")
+
+
 def load_edit(folder: Path) -> dict:
     data = read_json(folder / "edit.json")
     unknown = set(data) - set(EMPTY_EDIT)
     if unknown:
         raise EditError(f"edit.json has unknown parts: {', '.join(sorted(unknown))}")
+    check_names(data)
     return {**EMPTY_EDIT, **data}
 
 

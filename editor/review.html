@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: dark;
+  --back: #151518; --panel: #1c1c20; --raised: #25252a; --line: #2e2e35;
+  --text: #ececf0; --soft: #a9a9b3; --faint: #84848f; --accent: #b7a4f5; --glow: rgba(183, 164, 245, .13);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--back); color: var(--text); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 380px; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: var(--text); background: var(--raised); border: 0; border-radius: 8px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
+button:hover { background: #303037; }
+button.main { background: var(--accent); color: #17171b; font-weight: 600; }
+button.main:hover { background: #c6b7f8; }
+button.quiet { background: none; color: var(--soft); padding: 6px 8px; }
+button.quiet:hover { color: var(--text); background: var(--raised); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button:disabled { opacity: .5; cursor: default; }
+.time { font-variant-numeric: tabular-nums; }
+[hidden] { display: none !important; }
+
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 28px; padding: 12px 24px; }
+#name { font-weight: 600; font-size: 17px; margin-right: auto; }
+.length { display: grid; grid-template-columns: auto 220px auto; align-items: center; column-gap: 10px; font-size: 13px; color: var(--soft); line-height: 1.4; }
+.length i { height: 6px; border-radius: 3px; background: #4a4a54; min-width: 3px; }
+.length i.after { background: var(--accent); }
+#why { font-size: 13px; color: var(--soft); }
+
+#left { min-width: 0; min-height: 0; padding: 0 0 0 24px; display: flex; flex-direction: column; align-items: center; }
+#left > * { width: max(min(100%, 420px), min(100%, calc((100vh - 370px) * 16 / 9))); }
+#stage { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; cursor: crosshair; flex: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+#stage video { width: 100%; height: 100%; display: block; object-fit: contain; }
+#draw { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#draw .under, .thumb .under { fill: none; stroke: rgba(10, 10, 14, .55); stroke-width: 7; }
+#draw .over, .thumb .over { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+#draw text { fill: #17171b; font-size: 13px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+#draw .badge { fill: var(--accent); }
+#pair { position: absolute; inset: 0; background: var(--back); display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: center; cursor: default; }
+#pair figure { margin: 0; cursor: pointer; }
+#pair video { aspect-ratio: 16 / 9; height: auto; border-radius: 10px; border: 2px solid var(--line); }
+#pair .heard video { border-color: var(--accent); }
+#pair figcaption { padding: 0 2px 8px; color: var(--soft); }
+#pair .heard figcaption { color: var(--text); }
+#pair p { grid-column: 1 / -1; margin: 8px 2px 0; display: flex; gap: 14px; align-items: center; color: var(--soft); }
+
+#controls { display: flex; align-items: center; gap: 10px; padding: 12px 0 8px; }
+#play { width: 40px; height: 40px; border-radius: 50%; padding: 0; display: grid; place-items: center; flex: none; }
+#play svg { width: 16px; height: 16px; fill: currentColor; }
+#clock { min-width: 110px; color: var(--soft); }
+#clock b { color: var(--text); font-weight: 600; }
+#state { color: var(--soft); margin: 0 auto; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+kbd { font: inherit; font-size: 12px; color: var(--soft); border: 1px solid #4a4a54; border-radius: 4px; padding: 0 5px; margin-left: 6px; }
+
+#bar { position: relative; height: 34px; cursor: pointer; flex: none; touch-action: none; }
+#bar .rail, #bar .done-part { position: absolute; left: 0; bottom: 6px; height: 6px; border-radius: 3px; background: #34343c; width: 100%; }
+#bar .done-part { background: var(--accent); width: 0; }
+#bar .chapter { position: absolute; bottom: 4px; width: 2px; height: 10px; background: var(--soft); }
+.dot { position: absolute; top: 0; transform: translateX(-50%); min-width: 18px; height: 18px; border-radius: 9px; padding: 0 5px; font-size: 11px; line-height: 18px;
+  font-weight: 700; text-align: center; background: var(--accent); color: #17171b; }
+.dot:hover { background: #d3c7fb; }
+.dot.fixed { background: var(--back); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.dot.done { background: #3a3a43; color: var(--soft); }
+#near { height: 76px; display: block; cursor: pointer; flex: none; border-radius: 8px; }
+
+#words { flex: 1; min-height: 120px; overflow-y: auto; margin-top: 6px; padding: 12px 12px 24px 4px; font-size: 17px; line-height: 1.65; -webkit-mask: linear-gradient(transparent, #000 14px); mask: linear-gradient(transparent, #000 14px); }
+#words p { margin: 0 0 10px; max-width: 78ch; }
+#words span { border-radius: 4px; cursor: pointer; padding: 1px 0; }
+#words span:hover { background: var(--raised); }
+#words .cut { color: var(--faint); text-decoration: line-through; text-decoration-color: #5d5d67; }
+#words .in { background: var(--glow); }
+#words .now { background: var(--accent); color: #17171b; box-shadow: 0 0 0 2px var(--accent); }
+#words .mark { position: static; display: inline-block; transform: none; margin: 0 4px 0 0; vertical-align: 2px; }
+::selection { background: rgba(183, 164, 245, .35); }
+
+#float { position: fixed; z-index: 5; background: #2b2b31; border: 1px solid #3d3d46; border-radius: 12px; padding: 8px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+  max-width: 420px; box-shadow: 0 10px 34px rgba(0, 0, 0, .5); }
+#float button:not(.main) { background: #3a3a42; }
+#float p { flex-basis: 100%; margin: 2px 6px 4px; }
+#float p small { display: block; font-size: 14px; color: var(--soft); }
+
+aside { min-height: 0; overflow-y: auto; padding: 0 24px 24px 20px; }
+.card { background: var(--panel); border: 1px solid transparent; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 10px; }
+.card.on { border-color: var(--accent); }
+.card.done { opacity: .66; }
+.card.done:hover, .card.done.on { opacity: 1; }
+.tick { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #6a6a76; background: none; padding: 0; margin-top: 1px; display: grid; place-items: center; }
+.tick:hover { border-color: var(--accent); background: none; }
+.tick svg { width: 12px; height: 12px; fill: none; stroke: #17171b; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
+.done .tick { background: var(--accent); border-color: var(--accent); }
+.done .tick svg { visibility: visible; }
+.top { display: flex; align-items: center; gap: 8px; color: var(--soft); font-size: 13px; cursor: pointer; min-height: 24px; }
+.top b { color: var(--accent); font-weight: 600; }
+.top .state { margin-left: auto; }
+.quote { color: var(--soft); font-size: 14px; margin: 2px 0 0; }
+textarea { width: 100%; font: inherit; color: var(--text); background: none; border: 0; padding: 4px 0; resize: none; overflow: hidden; display: block; line-height: 1.45; outline: none; }
+textarea::placeholder { color: var(--faint); }
+.row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+.said { margin: 6px 0 0; padding-left: 10px; border-left: 2px solid #44444d; color: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+.said.claude { border-color: var(--accent); color: var(--text); }
+.thumbs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.thumb { position: relative; padding: 0; background: #000; overflow: hidden; border-radius: 8px; aspect-ratio: 16 / 9; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.thumb em { position: absolute; left: 6px; bottom: 5px; font-style: normal; font-size: 12px; background: rgba(16, 16, 20, .8); padding: 1px 7px; border-radius: 6px; }
+.rule { margin-top: 10px; padding: 10px 12px; background: var(--glow); border-radius: 10px; }
+.rule small { color: var(--soft); font-size: 13px; }
+.trouble { color: #f0b9a8; font-size: 14px; margin: 6px 0 0; }
+.live { background: #f0b9a8; color: #17171b; }
+.live:hover { background: #f6cdc0; }
+#hint { color: var(--soft); margin: 4px 2px 16px; }
+#tell { border-top: 1px solid var(--line); margin-top: 18px; padding: 16px 2px 0; color: var(--soft); }
+#tell q { display: block; color: var(--text); quotes: none; margin: 4px 0 10px; }
+
+@media (max-width: 920px) {
+  body { display: block; height: auto; }
+  header { flex-wrap: wrap; gap: 12px 24px; padding: 12px 16px; }
+  #left { padding: 0 16px; } #left > * { width: 100%; } #words { max-height: 50vh; } aside { padding: 16px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <span id="name"></span>
+  <div id="why"></div>
+  <div class="length time" id="length"></div>
+</header>
+<div id="left">
+  <div id="stage">
+    <video id="film" playsinline preload="auto"></video>
+    <svg id="draw"></svg>
+    <div id="pair" hidden></div>
+  </div>
+  <div id="controls">
+    <button id="play" class="main" title="Space"></button>
+    <span id="clock" class="time"></span>
+    <span id="state"></span>
+    <button id="speed" class="quiet time" title="Speed">1x</button>
+    <button id="comment">Comment<kbd>M</kbd></button>
+  </div>
+  <div id="bar"><div class="rail"></div><div class="done-part"></div></div>
+  <canvas id="near"></canvas>
+  <div id="words"></div>
+</div>
+<aside>
+  <p id="hint">Stop where something is wrong. Draw a circle on the picture, or press M. Pick words in the text to cut them.</p>
+  <div id="cards"></div>
+  <div id="tell" hidden>Then tell Claude:<q></q><button>Copy</button></div>
+</aside>
+<div id="float" hidden></div>
+
+<script>
+"use strict"
+const $ = id => document.getElementById(id)
+const film = $("film"), stage = $("stage"), draw = $("draw"), near = $("near"), raw = new Audio("/recording.wav")
+raw.preload = "none"
+let edit, wave, rows = [], active = null, dictateReady = false, watchUntil = null, spans = [], nowSpan = null, center = null, server = null
+
+const clock = s => { s = Math.max(0, Math.floor(s + 1e-3)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60
+  return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0") }
+const seconds = s => s >= 60 ? clock(s) : s.toFixed(1) + " s"
+
+function el(tag, props = {}, ...inside) {
+  const node = Object.assign(document.createElement(tag), props)
+  node.append(...inside.filter(Boolean))
+  return node
+}
+function shape(tag, set, kind) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag)
+  if (kind) node.setAttribute("class", kind)
+  for (const [k, v] of Object.entries(set)) node.setAttribute(k, v)
+  return node
+}
+const ICON = { play: "M3 1.5v13l11-6.5z", pause: "M3 2h3.6v12H3zM9.4 2H13v12H9.4z" }
+function icon(d) { const s = shape("svg", { viewBox: "0 0 16 16" }); s.append(shape("path", { d })); return s }
+
+// --- two clocks: the recording and the edit ---
+
+function toRecording(t) {
+  const c = edit.clips.findLast(c => c[1] <= t + 1e-6) || edit.clips[0]
+  return c[0] + Math.min(t - c[1], c[2])
+}
+function toEdit(r) {
+  let best = null
+  for (const c of edit.clips) {
+    if (r >= c[0] && r < c[0] + c[2]) return c[1] + r - c[0]
+    if (c[0] >= r && (!best || c[0] < best[0])) best = c
+  }
+  return best ? best[1] : length()
+}
+const frameAt = t => Math.min(edit.frames - 1, Math.max(0, Math.floor(t * edit.fps + 0.01)))
+const frameNow = () => frameAt(film.currentTime)
+const length = () => edit.frames / edit.fps
+
+// --- saving: every letter goes to the server at once. What did not arrive stays in the browser and is sent again. ---
+
+const waiting = {}, sending = {}
+let lost = false, timer = null, flushing = null, changes = 0
+const store = () => "review " + edit.name
+function unsent() {
+  const all = {}
+  for (const from of [sending, waiting]) for (const key in from) all[key] = { ...all[key], ...from[key] }
+  return all
+}
+function keep() {
+  const all = unsent()
+  try { Object.keys(all).length ? localStorage.setItem(store(), JSON.stringify(all)) : localStorage.removeItem(store()) } catch {}
+}
+function save(key, fields) {
+  changes++
+  waiting[key] = { ...waiting[key], ...fields }
+  keep(); clearTimeout(timer); timer = setTimeout(flush, 150)
+}
+async function send(path, body, kind = "application/json") {
+  const answer = await fetch(path, { method: "POST", headers: { "Content-Type": kind }, body: kind === "application/json" ? JSON.stringify(body) : body })
+  const data = await answer.json()
+  if (!answer.ok) throw Object.assign(new Error(data.error), { refused: true })
+  return data
+}
+function flush() {
+  flushing ||= (async () => {
+    for (let key; (key = Object.keys(waiting)[0]);) {
+      const fields = sending[key] = waiting[key]
+      delete waiting[key]
+      try {
+        const got = await send("/comment", { key, ...fields }), row = rows.find(r => r.key === key)
+        lost = false
+        if (row && got.id && row.id !== got.id) { row.id = got.id; show() }
+      } catch (error) {
+        if (!error.refused) { waiting[key] = { ...fields, ...waiting[key] }; lost = true; break }
+        const row = rows.find(r => r.key === key)
+        if (row) { row.trouble = error.message; show() }
+      } finally { delete sending[key]; keep() }
+    }
+  })().finally(() => { flushing = null; changes++; status() })
+  return flushing
+}
+setInterval(() => { if (Object.keys(waiting).length) flush() }, 2000)
+
+// --- comments ---
+
+function add(fields) {
+  film.pause()
+  const frame = fields.frame ?? frameNow(), key = crypto.randomUUID()
+  const row = { key, state: "open", note: "", replies: [], ...fields, edit_frame: frame, now: frame / edit.fps, version: edit.version }
+  delete row.frame
+  rows.push(row)
+  save(key, { frame, version: edit.version, second: toRecording(frame / edit.fps), note: row.note, circle: row.circle || null, ...(row.stretch && { stretch: row.stretch }) })
+  choose(key, true)
+}
+function change(row, fields) { const { reply, frame, version, second, ...own } = fields; Object.assign(row, own, { trouble: "" }); save(row.key, fields); show() }
+function drop(row) { rows = rows.filter(r => r !== row); if (active === row.key) active = null; save(row.key, { delete: true }); show() }
+const empty = row => row.state === "open" && !row.note.trim() && !row.circle && !row.stretch && !row.replies?.length && !row.busy
+
+function choose(key, type) {
+  const before = rows.find(r => r.key === active)
+  active = key
+  if (before && before.key !== key && empty(before)) drop(before)
+  show()
+  const c = cards.get(key)
+  if (type) c?.note.focus({ preventScroll: true })
+  c?.box.scrollIntoView({ block: "nearest" })
+}
+function visit(row) { leave(); film.pause(); jump(row.now); choose(row.key) }
+const here = () => rows.find(r => r.key === active && r.state === "open" && r.version === edit.version && r.edit_frame === frameNow())
+
+const cards = new Map()
+function card(row) {
+  const c = { box: el("div", { className: "card" }), tick: el("button", { className: "tick", title: "Done" }), top: el("div", { className: "top" }), quote: el("p", { className: "quote" }),
+    note: el("textarea", { rows: 1, placeholder: "What should change?" }), more: el("div") }
+  const check = shape("svg", { viewBox: "0 0 12 12" }); check.append(shape("path", { d: "M2 6.4 4.8 9 10 3.4" })); c.tick.append(check)
+  const it = () => rows.find(r => r.key === row.key)
+  c.tick.onclick = () => { const r = it(); change(r, { state: r.state === "done" ? (r.after ? "fixed" : "open") : "done" }) }
+  c.top.onclick = () => visit(it())
+  c.note.oninput = () => { const r = it(); r.note = c.note.value; r.trouble = ""; grow(c.note); save(r.key, { note: r.note }); tell() }
+  c.note.onfocus = () => { if (active !== row.key) { film.pause(); jump(it().now); choose(row.key) } }
+  c.note.onkeydown = e => { if (e.key === "Escape" || (e.key === "Enter" && !e.shiftKey && !e.isComposing)) { e.preventDefault(); c.note.blur() } }
+  c.note.onblur = () => setTimeout(() => { const r = it(); if (r && empty(r) && !c.box.contains(document.activeElement)) drop(r) }, 300)
+  c.box.append(c.tick, el("div", {}, c.top, c.note, c.quote, c.more))
+  cards.set(row.key, c)
+  return c
+}
+function grow(area) { area.style.height = "auto"; area.style.height = area.scrollHeight + "px" }
+
+function tail(row) {
+  const parts = (row.replies || []).map(r => el("p", { className: "said " + r.from, textContent: r.text }))
+  if (row.after) {
+    const pictures = el("div", { className: "thumbs" })
+    for (const side of row.before ? ["before", "after"] : ["after"]) {
+      const b = el("button", { className: "thumb", title: "Play before and after", onclick: () => compare(row) }, el("img", { src: `/comments/${row.id}-${side}.jpg?${row.after}`, alt: side }))
+      if (side === "before" && row.circle) { const s = shape("svg", { viewBox: "0 0 320 180" }); s.append(...ring(row.circle, 320, 180)); b.append(s) }
+      b.append(el("em", { textContent: side === "before" ? "Before" : "After" })); pictures.append(b)
+    }
+    parts.push(pictures)
+  }
+  if (row.rule) parts.push(rule(row))
+  if (row.asking) {
+    const again = el("textarea", { className: "again", rows: 1, placeholder: "What is still wrong?", value: row.again || "" })
+    const finish = () => { const text = again.value.trim(); if (!text) return
+      again.blur(); row.asking = false; row.again = ""; row.replies = [...(row.replies || []), { from: "you", text }]; change(row, { state: "open", reply: text }) }
+    again.oninput = () => { row.again = again.value; grow(again) }
+    again.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); finish() } }
+    parts.push(again, el("div", { className: "row" }, el("button", { className: "main", textContent: "Send back", onclick: finish })))
+  } else if (row.state === "open") {
+    parts.push(el("div", { className: "row" }, speak(row),
+      row.circle && el("button", { className: "quiet", textContent: "No circle", onclick: () => change(row, { circle: null }) }),
+      el("button", { className: "quiet", textContent: "Delete", onclick: () => drop(row) })))
+  } else if (row.state === "fixed") {
+    parts.push(el("div", { className: "row" }, el("button", { className: "main", textContent: "Looks right", onclick: () => { leave(); change(row, { state: "done" }) } }),
+      el("button", { textContent: "Still wrong", onclick: () => { row.asking = true; show(); cards.get(row.key).more.querySelector(".again")?.focus() } })))
+  }
+  if (row.trouble) parts.push(el("p", { className: "trouble", textContent: row.trouble }))
+  return parts
+}
+
+function rule(row) {
+  const r = row.rule, text = r.set ? `${r.set}: ${JSON.stringify(r.from)} becomes ${JSON.stringify(r.to)}` : r.text
+  if (r.state !== "asked") return el("div", { className: "rule" }, r.state === "yes" ? text : `Not a rule: ${text}`, r.saved && el("div", {}, el("small", { textContent: "Kept for every next video in " + r.saved })))
+  const words = r.set ? el("div", { textContent: text }) : el("textarea", { rows: 1, value: row.ruleText ?? r.text })
+  if (!r.set) { words.oninput = () => { row.ruleText = words.value; grow(words) }; requestAnimationFrame(() => grow(words)) }
+  const decide = async yes => { try { await send("/rule", { id: row.id, yes, text: r.set ? null : words.value }); await poll() } catch (error) { row.trouble = error.message; show() } }
+  return el("div", { className: "rule" }, "Do this in every next video?", words, el("small", { textContent: "Goes into rules/" + (r.set ? "settings.json" : r.file) }),
+    el("div", { className: "row" }, el("button", { className: "main", textContent: "Yes, make it a rule", onclick: () => decide(true) }), el("button", { textContent: "No", onclick: () => decide(false) })))
+}
+
+function show() {
+  if (!edit) return
+  rows.sort((a, b) => (a.state === "done") - (b.state === "done") || a.now - b.now)
+  const alive = new Set(rows.map(r => r.key))
+  for (const [key, c] of cards) if (!alive.has(key)) { c.box.remove(); cards.delete(key) }
+  let last = null
+  for (const row of rows) {
+    const c = cards.get(row.key) || card(row), writing = document.activeElement
+    c.box.className = `card ${row.state}${row.key === active ? " on" : ""}`
+    c.top.replaceChildren(el("b", { className: "time", textContent: clock(row.now) }), row.id ? `Comment ${row.id}` : "", el("span", { className: "state", textContent: { open: "", fixed: "Repaired", done: "Done" }[row.state] }))
+    if (writing !== c.note && c.note.value !== row.note) c.note.value = row.note
+    c.note.readOnly = row.state !== "open"
+    c.quote.textContent = row.stretch ? `“${row.stretch.words}”` : ""
+    const look = JSON.stringify([row.id, row.state, row.circle, row.replies, row.after, row.before, row.rule, row.busy, row.asking, row.trouble])
+    // Rebuilt only when something changed, and never under the hands of somebody who types.
+    if (c.look !== look && !(writing.tagName === "TEXTAREA" && c.more.contains(writing))) { c.more.replaceChildren(...tail(row)); c.look = look }
+    const place = last ? last.nextSibling : $("cards").firstChild
+    if (place !== c.box) $("cards").insertBefore(c.box, place)
+    last = c.box
+    grow(c.note)
+  }
+  $("hint").hidden = rows.length > 0
+  tell(); dots(); marks(); ringNow(); paintNear()
+}
+function tell() { $("tell").hidden = !rows.some(r => r.state === "open" && !empty(r)) }
+
+// --- speaking a comment ---
+
+let recorder = null
+function speak(row) {
+  if (row.busy === "asking") return el("button", { disabled: true, textContent: "Allow the microphone" })
+  if (row.busy === "writing") return el("button", { disabled: true, textContent: "Writing it down" })
+  if (row.busy === "speaking") return el("button", { className: "live", textContent: "Stop", onclick: () => recorder?.stop() })
+  return el("button", { textContent: "Speak", title: dictateReady ? "The speech engine you set up writes it down" : "Needs: bin/vae transcribe-setup whisper", onclick: () => listen(row.key) })
+}
+async function listen(key) {
+  if (recorder) return
+  const it = () => rows.find(r => r.key === key) || {}, busy = (what, trouble = "") => { Object.assign(it(), { busy: what, trouble }); show() }
+  film.pause(); busy("asking"); choose(key)
+  let microphone
+  try { microphone = await navigator.mediaDevices.getUserMedia({ audio: true }) }
+  catch { return busy("", "The browser may not use the microphone. Allow it in the address bar, then try again.") }
+  const pieces = []
+  recorder = new MediaRecorder(microphone)
+  recorder.ondataavailable = e => pieces.push(e.data)
+  recorder.onstop = async () => {
+    const kind = (recorder.mimeType || pieces[0]?.type || "audio/webm").split(";")[0].replace("video/", "audio/")
+    recorder = null
+    microphone.getTracks().forEach(t => t.stop())
+    busy("writing")
+    try {
+      await flush()
+      if (!it().id) throw new Error("The page lost its server. Start it again: bin/vae review " + edit.name)
+      const got = await send("/dictate/" + it().id, new Blob(pieces), kind)
+      busy("")
+      const note = [it().note.trim(), got.text].filter(Boolean).join(" ")
+      change(it(), { note }); cards.get(key).note.value = note; grow(cards.get(key).note)
+    } catch (error) { busy("", error.message) }
+  }
+  recorder.start()
+  busy("speaking")
+}
+
+// --- drawing a circle ---
+
+function ring(circle, w, h, number) {
+  const set = { cx: (circle[0] + circle[2] / 2) * w, cy: (circle[1] + circle[3] / 2) * h, rx: circle[2] / 2 * w, ry: circle[3] / 2 * h }
+  const out = [shape("ellipse", set, "under"), shape("ellipse", set, "over")]
+  if (number) {
+    const x = Math.min(w - 12, set.cx + set.rx * .7071), y = Math.max(12, set.cy - set.ry * .7071), text = shape("text", { x, y: y + .5 })
+    text.textContent = number
+    out.push(shape("circle", { cx: x, cy: y, r: 11 }, "badge"), text)
+  }
+  return out
+}
+let stroke = null
+function ringNow() {
+  if (stroke) return
+  const row = rows.find(r => r.key === active && r.circle)
+  draw.replaceChildren(...(row && Math.abs(row.now - film.currentTime) < 0.4 ? ring(row.circle, stage.clientWidth, stage.clientHeight, row.id) : []))
+}
+stage.addEventListener("pointerdown", e => {
+  if (e.button || !$("pair").hidden) return
+  const at = stage.getBoundingClientRect()
+  stroke = { at, points: [[e.clientX - at.left, e.clientY - at.top]], moved: false }
+  stage.setPointerCapture(e.pointerId)
+})
+stage.addEventListener("pointermove", e => {
+  if (!stroke) return
+  const { at, points } = stroke, x = Math.min(at.width, Math.max(0, e.clientX - at.left)), y = Math.min(at.height, Math.max(0, e.clientY - at.top))
+  if (!stroke.moved && Math.hypot(x - points[0][0], y - points[0][1]) < 6) return
+  if (!stroke.moved) { stroke.moved = true; film.pause() }
+  points.push([x, y])
+  const d = "M" + points.map(p => p.map(v => v.toFixed(1)).join(" ")).join("L")
+  draw.replaceChildren(shape("path", { d }, "under"), shape("path", { d }, "over"))
+})
+stage.addEventListener("pointerup", () => {
+  if (!stroke) return
+  const { at, points, moved } = stroke
+  stroke = null
+  if (!moved) { film.paused ? go() : film.pause(); return }
+  const range = i => { const all = points.map(p => p[i]), low = Math.min(...all), wide = Math.max(...all) - low, least = at.width / 40
+    return wide < least ? [low - (least - wide) / 2, least] : [low, wide] }        // a line becomes a flat circle that can still be seen
+  const [l, w] = range(0), [t, h] = range(1), circle = [l / at.width, t / at.height, w / at.width, h / at.height].map(v => +v.toFixed(4)), row = here()
+  if (row) { change(row, { circle, frame: row.edit_frame, version: edit.version, second: toRecording(row.now) }); cards.get(row.key).note.focus() } else add({ circle })
+})
+stage.addEventListener("pointercancel", () => { stroke = null; ringNow() })
+
+// --- playing ---
+
+function go() { raw.pause(); film.play().catch(() => {}) }
+function jump(t) { watchUntil = null; raw.pause(); const f = frameAt(t); film.currentTime = (f + 0.5) / edit.fps; tick(f / edit.fps) }
+$("play").onclick = () => { leave(); film.paused ? go() : film.pause() }
+$("comment").onclick = () => note()
+$("speed").onclick = () => { const all = [1, 1.5, 2, .5]; film.playbackRate = all[(all.indexOf(film.playbackRate) + 1) % 4]; $("speed").textContent = film.playbackRate + "x" }
+function note() { leave(); const row = here(); row ? choose(row.key, true) : add({}) }
+film.onplay = film.onpause = () => {
+  $("play").replaceChildren(icon(film.paused ? ICON.play : ICON.pause)); $("play").ariaLabel = film.paused ? "Play" : "Pause"
+  if (!film.paused) requestAnimationFrame(loop)
+}
+film.onseeked = () => tick()
+function loop() { tick(); if (!film.paused) requestAnimationFrame(loop) }
+function tick(t = film.currentTime) {
+  if (watchUntil !== null && t >= watchUntil) { watchUntil = null; film.pause() }
+  $("clock").replaceChildren(el("b", { textContent: clock(t) }), " / " + clock(length()))
+  $("bar").querySelector(".done-part").style.width = Math.min(100, t / length() * 100) + "%"
+  let low = 0, high = spoken.length
+  while (low < high) { const middle = (low + high) >> 1; if (spoken[middle].at <= t + .02) low = middle + 1; else high = middle }
+  const span = spoken[low - 1]?.span
+  if (span !== nowSpan) {
+    nowSpan?.classList.remove("now"); span?.classList.add("now"); nowSpan = span
+    const box = $("words"), a = span ? span.getBoundingClientRect().top - box.getBoundingClientRect().top : 20
+    if (a < 4 || a > box.clientHeight - 40) box.scrollBy({ top: a - box.clientHeight / 3, behavior: "smooth" })
+  }
+  ringNow(); paintNear(t)
+}
+addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return
+  if (e.key === "Escape") { closeFloat(); leave() }
+  if (e.target.closest?.("textarea")) return
+  const step = { ArrowLeft: -5, ArrowRight: 5, ",": -1 / edit.fps, ".": 1 / edit.fps }[e.key]
+  if (step) { e.preventDefault(); if (Math.abs(step) < 1) film.pause(); jump(film.currentTime + step) }
+  else if (e.key === " " && !e.target.closest?.("button")) { e.preventDefault(); $("play").click() }
+  else if (e.key.toLowerCase() === "m") { e.preventDefault(); note() }
+})
+
+// --- the bar: the whole edit ---
+
+function dots() {
+  const bar = $("bar"), look = JSON.stringify([edit.version, rows.map(r => [r.id, r.state, r.now, r.note])])
+  if (bar.look === look) return
+  bar.look = look
+  bar.querySelectorAll(".dot, .chapter").forEach(n => n.remove())
+  for (const c of edit.chapters) if (c.at) bar.append(el("div", { className: "chapter", title: c.title, style: `left:${c.at / length() * 100}%` }))
+  for (const r of rows) if (r.id) bar.append(el("div", { className: "dot " + r.state, textContent: r.id, title: r.note, style: `left:${Math.max(1, Math.min(99, r.now / length() * 100))}%`,
+    onpointerdown: e => { e.stopPropagation(); visit(rows.find(x => x.key === r.key)) } }))
+}
+let dragging = false
+const scrub = e => { const b = $("bar").getBoundingClientRect(); leave(); jump((e.clientX - b.left) / b.width * length()) }
+$("bar").onpointerdown = e => { dragging = true; $("bar").setPointerCapture(e.pointerId); scrub(e) }
+$("bar").onpointermove = e => { if (dragging) scrub(e) }
+$("bar").onpointerup = $("bar").onpointercancel = () => { dragging = false }
+
+// --- the recording close up: what stayed and what went ---
+
+let span = 30, from = 0
+function paintNear(t = film.currentTime) {
+  if (!edit || !wave) return
+  const total = wave.length / edit.wave, w = near.clientWidth, h = near.clientHeight, k = devicePixelRatio, pen = near.getContext("2d"), now = toRecording(t)
+  if (near.width !== Math.round(w * k) || near.height !== Math.round(h * k)) { near.width = Math.round(w * k); near.height = Math.round(h * k) }
+  span = Math.min(total, 30)
+  center = center === null || film.paused || Math.abs(center - now) > 20 ? now : center + (now - center) * .15
+  from = Math.min(Math.max(0, center - span / 2), total - span)
+  const x = s => (s - from) / span * w, base = h - 28, until = from + span
+  pen.setTransform(k, 0, 0, k, 0, 0)
+  pen.fillStyle = "#1c1c20"; pen.fillRect(0, 0, w, h)
+  const kept = edit.clips.filter(c => c[0] < until && c[0] + c[2] > from), bars = Math.floor(w / 3)
+  for (let i = 0; i < bars; i++) {
+    const a = from + i / bars * span, first = Math.floor(a * edit.wave), last = Math.max(first + 1, Math.floor((a + span / bars) * edit.wave))
+    let top = 0
+    for (let j = first; j < last && j < wave.length; j++) top = Math.max(top, wave[j])
+    const tall = Math.max(2, top / 255 * (base - 10))
+    pen.fillStyle = kept.some(c => a >= c[0] - .01 && a < c[0] + c[2]) ? "#b7a4f5" : "#565661"
+    pen.fillRect(i * 3, (base - tall) / 2 + 2, 2, tall)
+  }
+  pen.font = "13px -apple-system, sans-serif"; pen.textBaseline = "middle"
+  for (const g of edit.gaps) {
+    if (g.end <= from || g.start >= until) continue
+    const a = Math.max(0, x(g.start)), b = Math.min(w, x(g.end)), long = `${g.why[0]}, ${seconds(g.end - g.start)}`
+    pen.fillStyle = "#565661"; pen.fillRect(a, base + 3, Math.max(1, b - a), 2)
+    const label = [long, g.why[0]].find(text => pen.measureText(text).width + 8 < b - a)
+    pen.fillStyle = "#a9a9b3"
+    if (label) pen.fillText(label, a + 4, base + 16)
+  }
+  pen.fillStyle = "#ececf0"; pen.fillRect(Math.round(x(now)) - 1, 0, 2, base)
+}
+const gapAt = e => { const s = from + e.offsetX / near.clientWidth * span; return [s, edit.gaps.findIndex(g => s >= g.start && s < g.end)] }
+near.onclick = e => { const [s, g] = gapAt(e); leave(); if (g >= 0) gapCard(g, e.clientX, near.getBoundingClientRect().top); else { closeFloat(); jump(toEdit(s)) } }
+new ResizeObserver(() => { paintNear(); ringNow() }).observe(near)
+
+// --- the words ---
+
+let spoken = []
+function writeWords() {
+  const box = $("words")
+  box.replaceChildren(); spans = []; spoken = []; nowSpan = null
+  let p = null, before = null, count = 0
+  edit.words.forEach((w, i) => {
+    const pause = before ? w[1] - before[2] : 0
+    if (!p || pause > 2.5 || pause < -1 || (/[.?!]$/.test(before[0]) && (pause > .8 || count > 45))) { box.append(p = el("p")); count = 0 }
+    const s = el("span", { textContent: w[0] })
+    s.dataset.i = i
+    if (w[3] === null) { s.className = "cut"; s.title = "Cut: " + edit.gaps[w[4]].why.join(", ") } else spoken.push({ at: w[3], span: s })
+    p.append(s, " "); spans.push(s); before = w; count++
+  })
+  if (!edit.words.length) box.append(el("p", { className: "quote", textContent: "No words yet. Run: bin/vae transcribe " + edit.name }))
+}
+function marks() {
+  const box = $("words"), look = JSON.stringify([edit.version, rows.map(r => [r.id, r.state, r.now, r.note])])
+  if (box.look === look || !getSelection().isCollapsed) return
+  box.look = look
+  box.querySelectorAll(".mark").forEach(n => n.remove())
+  box.querySelectorAll(".in").forEach(n => n.classList.remove("in"))
+  for (const r of rows) {
+    const part = r.stretch, inside = w => w[1] >= part.start - .01 && w[2] <= part.end + .01
+    if (part && r.state !== "done") edit.words.forEach((w, i) => { if (inside(w)) spans[i].classList.add("in") })
+    const at = (part && spans[edit.words.findIndex(inside)]) || spoken.findLast(s => s.at <= r.now + .05)?.span || spoken[0]?.span
+    if (at && r.id) at.before(el("button", { className: "dot mark " + r.state, textContent: r.id, title: r.note, onclick: e => { e.stopPropagation(); visit(rows.find(x => x.key === r.key)) } }))
+  }
+}
+$("words").onclick = e => {
+  const s = e.target.closest("span[data-i]")
+  if (!s || !getSelection().isCollapsed) return
+  const w = edit.words[s.dataset.i]
+  leave()
+  if (w[3] === null) gapCard(w[4], e.clientX, e.clientY - 14); else { closeFloat(); jump(w[3] + .02) }
+}
+$("words").onmouseup = e => setTimeout(() => {
+  const picked = getSelection()
+  if (picked.isCollapsed) return
+  const got = spans.filter(s => picked.containsNode(s, true)).map(s => edit.words[s.dataset.i])
+  if (!got.length) return
+  const stretch = { start: Math.min(...got.map(w => w[1])), end: Math.max(...got.map(w => w[2])), words: got.map(w => w[0]).join(" ") }
+  const heard = got.find(w => w[3] !== null), frame = frameAt((heard ? heard[3] : toEdit(stretch.start)) + .02)
+  const say = note => { closeFloat(); getSelection().removeAllRanges(); jump(frame / edit.fps); add({ frame, stretch, note }) }
+  float(e.clientX, picked.getRangeAt(0).getBoundingClientRect().top, el("button", { className: "main", textContent: "Comment", onclick: () => say("") }),
+    heard ? el("button", { textContent: "Cut this", onclick: () => say("Cut this.") }) : el("button", { textContent: "Bring it back", onclick: () => say("Bring this back.") }))
+})
+
+// --- one cut: why, and how it sounds with and without ---
+
+function gapCard(i, x, y) {
+  const g = edit.gaps[i], words = edit.words.filter(w => w[4] === i).map(w => w[0]).join(" "), at = toEdit(g.end - .001)
+  const before = () => { film.pause(); raw.currentTime = Math.max(0, g.start - 1.5); raw.play(); const stop = Math.min(g.end + 1.5, g.start + 20); raw.ontimeupdate = () => { if (raw.currentTime >= stop) raw.pause() } }
+  const after = () => { jump(Math.max(0, at - 1.5)); watchUntil = Math.min(length() - .05, at + 1.5); film.play() }
+  float(x, y, el("p", {}, `Cut, ${seconds(g.end - g.start)}: ${g.why.join(", ")}`, words && el("small", { textContent: `“${words}”` })),
+    el("button", { textContent: "Hear before", onclick: before }), el("button", { textContent: "Hear after", onclick: after }),
+    el("button", { textContent: "Bring it back", onclick: () => { closeFloat(); jump(at); add({ note: "Bring this back.", stretch: { start: g.start, end: g.end, words: words || g.why[0] } }) } }))
+}
+function float(x, y, ...inside) {
+  const box = $("float")
+  box.replaceChildren(...inside); box.hidden = false
+  const r = box.getBoundingClientRect()
+  box.style.left = Math.max(8, Math.min(innerWidth - r.width - 8, x - r.width / 2)) + "px"
+  box.style.top = (y - r.height - 10 > 8 ? y - r.height - 10 : y + 34) + "px"
+}
+function closeFloat() { $("float").hidden = true; raw.pause() }
+addEventListener("pointerdown", e => { if (!$("float").hidden && !$("float").contains(e.target)) closeFloat() })
+
+// --- before and after a repair ---
+
+function compare(row) {
+  film.pause(); choose(row.key)
+  const pair = $("pair"), sides = (row.before ? ["before", "after"] : ["after"]).map(side => {
+    const v = el("video", { src: `/comments/${row.id}-${side}.mp4?${row.after}`, playsInline: true, muted: side !== "after" })
+    return { v, f: el("figure", { className: side === "after" ? "heard" : "" }, el("figcaption", { textContent: side === "before" ? "Before" : "After" }), v) }
+  })
+  const again = () => sides.forEach(s => { s.v.currentTime = 0; s.v.play().catch(() => {}) })
+  for (const side of sides) {
+    side.v.onended = () => { if (sides.every(s => s.v.ended)) again() }
+    side.f.onclick = () => sides.forEach(s => { s.v.muted = s !== side; s.f.classList.toggle("heard", s === side) })
+  }
+  pair.replaceChildren(...sides.map(s => s.f), el("p", {}, el("button", { textContent: "Back to the edit", onclick: leave }), "Click a side to hear it."))
+  pair.hidden = false
+  again()
+}
+function leave() { const pair = $("pair"); if (!pair.hidden) { pair.hidden = true; pair.replaceChildren() } }
+
+// --- the server ---
+
+function status() {
+  const box = $("state"), say = lost ? "lost" : server && server.version !== edit.version ? "new" : server?.making ? "making" : ""
+  if (box.look === say) return
+  box.look = say
+  box.replaceChildren(...{ "": [], making: ["Claude is making a new version."], lost: [`Not saved yet. Your words are kept here. Start the page again: bin/vae review ${edit.name}`],
+    new: ["A new version is ready.", el("button", { className: "main", textContent: "Show it", onclick: () => load(true) })] }[say])
+}
+async function poll() {
+  let got
+  const before = changes
+  try { got = await (await fetch("/comments")).json() } catch { lost = true; return status() }
+  // An answer that is older than the last change would show the old state for a moment. The next one is right.
+  if (!got.error && before === changes) {
+    server = got; dictateReady = got.dictate
+    if (!Object.keys(waiting).length) lost = false
+    const mine = new Map(rows.map(r => [r.key, r])), mail = unsent(), known = new Set(got.comments.map(r => r.key))
+    rows = [...got.comments.filter(r => !mail[r.key]?.delete).map(r => {
+      const sent = mail[r.key] || {}
+      const now = r.version === edit.version ? r.edit_frame / edit.fps : got.version === edit.version ? r.now : toEdit(r.recording_second)
+      const newer = Object.fromEntries(["note", "state", "circle"].filter(k => sent[k] !== undefined).map(k => [k, sent[k]]))
+      return Object.assign(mine.get(r.key) || {}, r, { now }, newer)       // the same object as before: the buttons of its card hold on to it
+    }), ...rows.filter(r => !known.has(r.key) && mail[r.key])]        // a comment that is on its way is not in the answer yet
+    show()
+  }
+  status()
+}
+async function load(stay) {
+  const old = edit && stay ? toRecording(film.currentTime) : null
+  leave(); closeFloat()
+  edit = await (await fetch("/edit")).json()
+  wave ||= new Uint8Array(await (await fetch("/wave")).arrayBuffer())
+  document.title = "Review " + edit.name; $("name").textContent = edit.name
+  $("tell").querySelector("q").textContent = `Read my comments on ${edit.name} and fix them.`
+  const long = Math.max(edit.recorded, length())
+  $("length").replaceChildren(...[["Recorded", edit.recorded, ""], ["Edit", length(), "after"]].flatMap(([name, s, kind]) => [el("span", { textContent: name }), el("i", { className: kind, style: `width:${s / long * 100}%` }), el("span", { textContent: seconds(s) })]))
+  const gone = edit.summary.map(r => r.kind === "filler word" ? `${r.count} filler word${r.count > 1 ? "s" : ""}` : `${seconds(r.seconds)} ${r.kind}`)
+  $("why").textContent = gone.length ? "Cut: " + gone.join(", ") : ""
+  writeWords()
+  film.src = "/preview.mp4?v=" + edit.version
+  film.onloadedmetadata = () => jump(old === null ? 0 : toEdit(old))
+  film.onpause()
+  await poll()
+}
+$("tell").querySelector("button").onclick = async e => { await navigator.clipboard.writeText($("tell").querySelector("q").textContent); e.target.textContent = "Copied"; setTimeout(() => { e.target.textContent = "Copy" }, 1500) }
+
+;(async () => {
+  await load()
+  try { for (const [key, fields] of Object.entries(JSON.parse(localStorage.getItem(store()) || "{}"))) waiting[key] = { ...fields, ...waiting[key] } } catch {}      // from before the reload
+  if (Object.keys(waiting).length) await flush()
+  await poll()
+  rows.filter(empty).forEach(drop)
+  setInterval(poll, 1500)
+})()
+</script>
+</body>
+</html>

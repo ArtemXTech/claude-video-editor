@@ -5,6 +5,7 @@ selected, M puts it on that clip, where a plain look at the timeline does not fi
 """
 from __future__ import annotations
 
+from .. import comments
 from ..project import clock, load, read_json, write_json
 
 
@@ -48,7 +49,8 @@ def run(name: str, resolve=None) -> int:
     _, timeline = current_timeline(resolve or get_resolve())
     rows = collect(timeline, read_json(folder / "timeline.json")["clips"], project["fps"])
     write_json(folder / "markers.json", {"timeline": timeline.GetName(), "markers": rows})
-    print(f"{timeline.GetName()}: {len(rows)} note(s)")
     for row in rows:
         print(f"  {row['edit']}  {row['note'] or '(no text)'}")
+    count = comments.take_in(folder, timeline.GetName(), rows)
+    print(f"PASS: {len(rows)} note(s) in {timeline.GetName()}. The {count} with a text are in the list of comments now: bin/vae comments {name}")
     return 0

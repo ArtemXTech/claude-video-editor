@@ -10,10 +10,18 @@
     "air_after": 0.15,
     "shortest_keep": 0.25,
     "drop_sound_without_words": true,
-    "filler_words": ["uh", "uhh", "um", "umm", "hmm", "mm", "mhm", "erm"]
+    "filler_words": {
+      "en": ["uh", "uhh", "um", "umm", "hmm", "mm", "mhm", "erm"],
+      "de": ["äh", "ähm", "öh", "öhm", "hm", "hmm", "mhm"],
+      "es": ["ehm", "em", "mmm", "hmm"],
+      "fr": ["euh", "heu", "hum", "hmm"]
+    }
   },
-  "default_layout": "corner",
+  "default_layout": "side",
+  "extra_layout": "phone",
   "layouts": {
+    "side": { "screen": [388, 77, 1494, 934], "camera": [46, 300, 304, 450], "radius": 24, "frame": true },
+    "phone": { "screen": [213, 60, 1494, 960], "hidden": true, "radius": 36, "frame": true },
     "corner": { "zoom": 0.3, "pan": 760, "tilt": -340, "square": true },
     "camera": { "zoom": 1.0, "pan": 0, "tilt": 0, "square": false },
     "screen": { "hidden": true }
@@ -25,5 +33,21 @@
     "line": "#4b4d57",
     "text": "#ececf0",
     "accent": "#b7a4f5"
-  }
+  },
+  "motion": {
+    "background": "#1a1a1e", "dots": "#2c2c33", "border": "#3a3b44", "shadow": 0.5, "camera_center": 0.5,
+    "cursor_size": 1.5, "cursor_smooth": 0.12, "click_ring": true, "highlight_dim": 0.45,
+    "zoom_scale": 1.6, "zoom_seconds": 0.6, "change_seconds": 0.5
+  },
+  "hook": {
+    "background": "#131217", "dots": "#24232b", "caption_words": 3, "caption_size": 78, "caption_upper": true,
+    "marker": "#5b45c9", "move_seconds": 0.4
+  },
+  "chapters": { "card": true, "card_seconds": 5, "label": true, "label_seconds": 6, "word": "Chapter", "of": "of" },
+  "sound": {
+    "auto": true, "effects_db": -22, "music_db": -30, "music_db_alone": -22, "fade_seconds": 1.5,
+    "on": { "diagram": "pop", "chapter": "rise", "zoom": "whoosh", "scene": "whoosh", "layout": "swish", "click": "tick" },
+    "music_on": { "hook": "drive", "chapter": "calm" }
+  },
+  "check": { "static_seconds": 8, "longest_silence": 1.2, "loudness_range": 1.5 }
 }

@@ -1,0 +1,19 @@
+{
+  "cuts":         [{"start": 9.12, "end": 10.55, "why": "first try, said again at 10.6"}],
+  "inserts":      [{"start": 20.3, "end": 22.75, "at": 14.45}],
+  "layouts":      [{"start": 18.45, "end": 20, "layout": "camera"}],
+  "covers":       [{"start": 0, "end": 20, "box": [0.375, 0.285, 0.19, 0.06], "style": "blur"}],
+  "zooms":        [{"start": 14.5, "end": 17.0, "scale": 1.6}],
+  "highlights":   [{"start": 17.15, "end": 18.4, "box": [0.26, 0.633, 0.667, 0.28]}],
+  "broll":        [{"at": 21.6, "seconds": 1, "file": "walk.mp4", "from": 1}],
+  "graphics":     [{"at": 10.6, "seconds": 3.1, "kind": "steps", "title": "How it works", "full": true,
+                    "steps": [{"text": "Words", "icon": "text"}, {"text": "Cut", "icon": "scissors"}, {"text": "Timeline", "icon": "layers"}]}],
+  "chapters":     [{"at": 0, "title": "One instruction", "short": "Start"}, {"at": 5.75, "title": "What I record", "short": "Record"},
+                   {"at": 10.6, "title": "The edit", "short": "Edit", "card": false}],
+  "hook":         {"start": 0.1, "end": 5.65, "scenes": [
+                    {"at": 0.1, "look": "talk"}, {"at": 1.8, "look": "card", "from": 16.5},
+                    {"at": 3.35, "look": "steps", "steps": ["Cuts", "Draws"]}], "mark": "one instruction"},
+  "sounds":       [{"at": 17.2, "sound": "chime"}],
+  "music":        [{"start": 0, "end": 5.7, "mood": "calm"}],
+  "system_sound": [{"start": 15.3, "end": 16.1}]
+}

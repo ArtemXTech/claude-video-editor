@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1024" role="img" aria-labelledby="t" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif">
+<title id="t">The architecture: you record; Claude puts everything on one clock, finds the words, looks and cuts; it decides in edit.json with your rules; motion is drawn first, then diagrams, hook, chapters and B-roll at the same time, then sound; timeline, preview and check; you review, and your notes become rules for the next video.</title>
+<rect width="1200" height="1024" rx="28" fill="#17181b"/>
+<text x="34" y="85.0" font-size="19" font-weight="600" fill="#ececf0" text-anchor="start">You record</text>
+<rect x="200.0" y="36" width="135.0" height="84" rx="16" fill="#26272d" stroke="#4b4d57" stroke-width="2"/>
+<text x="267.5" y="85.0" font-size="20" font-weight="600" fill="#ececf0" text-anchor="middle">Screen</text>
+<rect x="351.0" y="36" width="135.0" height="84" rx="16" fill="#26272d" stroke="#4b4d57" stroke-width="2"/>
+<text x="418.5" y="85.0" font-size="20" font-weight="600" fill="#ececf0" text-anchor="middle">Camera</text>
+<rect x="502.0" y="36" width="135.0" height="84" rx="16" fill="#26272d" stroke="#4b4d57" stroke-width="2"/>
+<text x="569.5" y="85.0" font-size="20" font-weight="600" fill="#ececf0" text-anchor="middle">Voice</text>
+<rect x="653.0" y="36" width="135.0" height="84" rx="16" fill="#26272d" stroke="#4b4d57" stroke-width="2"/>
+<text x="720.5" y="85.0" font-size="20" font-weight="600" fill="#ececf0" text-anchor="middle">Mouse</text>
+<rect x="804.0" y="36" width="135.0" height="84" rx="16" fill="#26272d" stroke="#4b4d57" stroke-width="2"/>
+<text x="871.5" y="74.0" font-size="20" font-weight="600" fill="#ececf0" text-anchor="middle">Computer</text>
+<text x="871.5" y="99.0" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">sound</text>
+<rect x="955.0" y="36" width="135.0" height="84" rx="16" fill="#26272d" stroke="#4b4d57" stroke-width="2"/>
+<text x="1022.5" y="74.0" font-size="20" font-weight="600" fill="#ececf0" text-anchor="middle">Phone</text>
+<text x="1022.5" y="99.0" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">extra film</text>
+<path d="M645.0 130L645.0 162" stroke="#8b8d98" stroke-width="3" fill="none"/>
+<path d="M653 159L645 171L637 159z" fill="#8b8d98"/>
+<text x="34" y="224.0" font-size="19" font-weight="600" fill="#ececf0" text-anchor="start">Claude</text>
+<text x="34" y="248.0" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="start">understands</text>
+<rect x="200.0" y="176" width="197.0" height="104" rx="16" fill="#26272d" stroke="#4b4d57" stroke-width="2"/>
+<text x="298.5" y="224.0" font-size="20" font-weight="600" fill="#ececf0" text-anchor="middle">One clock</text>
+<text x="298.5" y="249.0" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">no drift, clean voice</text>
+<rect x="431.0" y="176" width="197.0" height="104" rx="16" fill="#26272d" stroke="#4b4d57" stroke-width="2"/>
+<text x="529.5" y="224.0" font-size="20" font-weight="600" fill="#ececf0" text-anchor="middle">Words</text>
+<text x="529.5" y="249.0" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">each with its time</text>
+<rect x="662.0" y="176" width="197.0" height="104" rx="16" fill="#26272d" stroke="#4b4d57" stroke-width="2"/>
+<text x="760.5" y="224.0" font-size="20" font-weight="600" fill="#ececf0" text-anchor="middle">Look</text>
+<text x="760.5" y="249.0" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">still screens, repeats</text>
+<rect x="893.0" y="176" width="197.0" height="104" rx="16" fill="#26272d" stroke="#b7a4f5" stroke-width="2"/>
+<text x="991.5" y="224.0" font-size="20" font-weight="600" fill="#ececf0" text-anchor="middle">Cut</text>
+<text x="991.5" y="249.0" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">locked: the base</text>
+<path d="M402.0 228L418.0 228" stroke="#8b8d98" stroke-width="3" fill="none"/>
+<path d="M415 236L427 228L415 220z" fill="#8b8d98"/>
+<path d="M633.0 228L649.0 228" stroke="#8b8d98" stroke-width="3" fill="none"/>
+<path d="M646 236L658 228L646 220z" fill="#8b8d98"/>
+<path d="M864.0 228L880.0 228" stroke="#8b8d98" stroke-width="3" fill="none"/>
+<path d="M877 236L889 228L877 220z" fill="#8b8d98"/>
+<path d="M645.0 290L645.0 322" stroke="#8b8d98" stroke-width="3" fill="none"/>
+<path d="M653 319L645 331L637 319z" fill="#8b8d98"/>
+<text x="34" y="384.0" font-size="19" font-weight="600" fill="#ececf0" text-anchor="start">Claude</text>
+<text x="34" y="408.0" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="start">decides</text>
+<rect x="200" y="336" width="560" height="104" rx="16" fill="#26272d" stroke="#4b4d57" stroke-width="2"/>
+<text x="480.0" y="373.0" font-size="20" font-weight="600" fill="#ececf0" text-anchor="middle">edit.json</text>
+<text x="480.0" y="398.0" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">cuts, layouts, zooms, covers, diagrams,</text>
+<text x="480.0" y="419.0" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">chapters, hook, B-roll, sounds, music</text>
+<rect x="810" y="336" width="280" height="104" rx="16" fill="#26272d" stroke="#b7a4f5" stroke-width="2"/>
+<text x="950.0" y="373.0" font-size="20" font-weight="600" fill="#ececf0" text-anchor="middle">rules/</text>
+<text x="950.0" y="398.0" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">how you edit:</text>
+<text x="950.0" y="419.0" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">your taste and your numbers</text>
+<path d="M802 388L770 388" stroke="#b7a4f5" stroke-width="3" fill="none"/>
+<path d="M773 380L761 388L773 396z" fill="#b7a4f5"/>
+<path d="M271 450L271 480" stroke="#8b8d98" stroke-width="3" fill="none"/>
+<path d="M279 477L271 489L263 477z" fill="#8b8d98"/>
+<text x="34" y="544.0" font-size="19" font-weight="600" fill="#ececf0" text-anchor="start">Claude</text>
+<text x="34" y="568.0" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="start">draws</text>
+<rect x="200" y="496" width="142" height="104" rx="16" fill="#26272d" stroke="#4b4d57" stroke-width="2"/>
+<text x="271.0" y="533.0" font-size="20" font-weight="600" fill="#ececf0" text-anchor="middle">Motion</text>
+<text x="271.0" y="558.0" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">mouse, zooms,</text>
+<text x="271.0" y="579.0" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">covers, frame</text>
+<rect x="376" y="484" width="538" height="128" rx="22" fill="none" stroke="#8b8d98" stroke-width="1.5" stroke-dasharray="6 6"/>
+<rect x="388" y="496" width="124" height="104" rx="16" fill="#26272d" stroke="#4b4d57" stroke-width="2"/>
+<text x="450" y="533" font-size="20" font-weight="600" fill="#ececf0" text-anchor="middle">Diagrams</text>
+<text x="450" y="558" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">on the</text>
+<text x="450" y="579" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">spoken word</text>
+<rect x="518" y="496" width="124" height="104" rx="16" fill="#26272d" stroke="#4b4d57" stroke-width="2"/>
+<text x="580" y="533" font-size="20" font-weight="600" fill="#ececf0" text-anchor="middle">Hook</text>
+<text x="580" y="558" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">captions,</text>
+<text x="580" y="579" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">cards</text>
+<rect x="648" y="496" width="124" height="104" rx="16" fill="#26272d" stroke="#4b4d57" stroke-width="2"/>
+<text x="710" y="533" font-size="20" font-weight="600" fill="#ececf0" text-anchor="middle">Chapters</text>
+<text x="710" y="558" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">cards</text>
+<text x="710" y="579" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">and marks</text>
+<rect x="778" y="496" width="124" height="104" rx="16" fill="#26272d" stroke="#4b4d57" stroke-width="2"/>
+<text x="840" y="533" font-size="20" font-weight="600" fill="#ececf0" text-anchor="middle">B-roll</text>
+<text x="840" y="558" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">films,</text>
+<text x="840" y="579" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">photos</text>
+<rect x="948" y="496" width="142" height="104" rx="16" fill="#26272d" stroke="#4b4d57" stroke-width="2"/>
+<text x="1019.0" y="533.0" font-size="20" font-weight="600" fill="#ececf0" text-anchor="middle">Sound</text>
+<text x="1019.0" y="558.0" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">effects,</text>
+<text x="1019.0" y="579.0" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">music</text>
+<path d="M347 548L362 548" stroke="#8b8d98" stroke-width="3" fill="none"/>
+<path d="M359 556L371 548L359 540z" fill="#8b8d98"/>
+<path d="M919 548L934 548" stroke="#8b8d98" stroke-width="3" fill="none"/>
+<path d="M931 556L943 548L931 540z" fill="#8b8d98"/>
+<text x="645" y="634" font-size="15" font-weight="400" fill="#b4b6c0" text-anchor="middle">at the same time</text>
+<path d="M400 622L400 640" stroke="#8b8d98" stroke-width="3" fill="none"/>
+<path d="M408 637L400 649L392 637z" fill="#8b8d98"/>
+<text x="34" y="715.0" font-size="19" font-weight="600" fill="#ececf0" text-anchor="start">Put together</text>
+<rect x="200.0" y="656" width="274.0" height="104" rx="16" fill="#26272d" stroke="#4b4d57" stroke-width="2"/>
+<text x="337.0" y="704.0" font-size="20" font-weight="600" fill="#ececf0" text-anchor="middle">Timeline</text>
+<text x="337.0" y="729.0" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">each part on its own track</text>
+<rect x="508.0" y="656" width="274.0" height="104" rx="16" fill="#26272d" stroke="#4b4d57" stroke-width="2"/>
+<text x="645.0" y="704.0" font-size="20" font-weight="600" fill="#ececf0" text-anchor="middle">Preview</text>
+<text x="645.0" y="729.0" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">the whole edit as a video</text>
+<rect x="816.0" y="656" width="274.0" height="104" rx="16" fill="#26272d" stroke="#4b4d57" stroke-width="2"/>
+<text x="953.0" y="704.0" font-size="20" font-weight="600" fill="#ececf0" text-anchor="middle">Check</text>
+<text x="953.0" y="729.0" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">length, sound, black, words</text>
+<path d="M479.0 708L495.0 708" stroke="#8b8d98" stroke-width="3" fill="none"/>
+<path d="M492 716L504 708L492 700z" fill="#8b8d98"/>
+<path d="M787.0 708L803.0 708" stroke="#8b8d98" stroke-width="3" fill="none"/>
+<path d="M800 716L812 708L800 700z" fill="#8b8d98"/>
+<path d="M645.0 770L645.0 802" stroke="#8b8d98" stroke-width="3" fill="none"/>
+<path d="M653 799L645 811L637 799z" fill="#8b8d98"/>
+<text x="34" y="875.0" font-size="19" font-weight="600" fill="#ececf0" text-anchor="start">You decide</text>
+<rect x="200.0" y="816" width="274.0" height="104" rx="16" fill="#26272d" stroke="#4b4d57" stroke-width="2"/>
+<text x="337.0" y="864.0" font-size="20" font-weight="600" fill="#ececf0" text-anchor="middle">Review page</text>
+<text x="337.0" y="889.0" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">watch, circle, comment</text>
+<rect x="508.0" y="816" width="274.0" height="104" rx="16" fill="#26272d" stroke="#4b4d57" stroke-width="2"/>
+<text x="645.0" y="864.0" font-size="20" font-weight="600" fill="#ececf0" text-anchor="middle">DaVinci Resolve</text>
+<text x="645.0" y="889.0" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">change every clip, press M</text>
+<rect x="816.0" y="816" width="274.0" height="104" rx="16" fill="#26272d" stroke="#b7a4f5" stroke-width="2"/>
+<text x="953.0" y="864.0" font-size="20" font-weight="600" fill="#ececf0" text-anchor="middle">Your notes</text>
+<text x="953.0" y="889.0" font-size="16" font-weight="400" fill="#b4b6c0" text-anchor="middle">become rules</text>
+<path d="M787.0 868L803.0 868" stroke="#8b8d98" stroke-width="3" fill="none"/>
+<path d="M800 876L812 868L800 860z" fill="#8b8d98"/>
+<path d="M1098 868L1132 868Q1148 868 1148 852L1148 404Q1148 388 1132 388L1100 388" stroke="#b7a4f5" stroke-width="3" fill="none"/>
+<path d="M1103 380L1091 388L1103 396z" fill="#b7a4f5"/>
+<path d="M337 928L337 940Q337 954 351 954L939 954Q953 954 953 940L953 934" stroke="#8b8d98" stroke-width="3" fill="none"/>
+<path d="M945 937L953 925L961 937z" fill="#8b8d98"/>
+<text x="645.0" y="990" font-size="19" font-weight="400" fill="#b4b6c0" text-anchor="middle">The next video starts with your rules.</text>
+</svg>
